@@ -3,11 +3,12 @@
 ## Set up the environment
 
 Dependencies:
-Ubuntu 26.04 ARM64
-ROS 2 Lyrical
-Gazebo Jetty
-Python 3.14
+- Ubuntu 26.04 ARM64
+- ROS 2 Lyrical
+- Gazebo Jetty
+- Python 3.14
 
+### Steps
 1. Enable the ROS 2 apt repository using the locale and **Enable
  required repositories** steps in the [ROS 2 Lyrical Ubuntu
  installation
