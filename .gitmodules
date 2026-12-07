@@ -1,0 +1,4 @@
+[submodule "VerifAI"]
+	path = VerifAI
+	url = https://github.com/BerkeleyLearnVerify/VerifAI.git
+	branch = dfremont-v3

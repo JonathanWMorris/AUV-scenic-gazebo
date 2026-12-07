@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<sdf version="1.12">
+  <model name="auv">
+    <link name="body">
+      <!-- With gravity disabled on all three links, the hull can hold its spawn
+           depth while the two horizontal thrusters drive the inspection. -->
+      <gravity>false</gravity>
+      <inertial>
+        <mass>10</mass>
+        <!-- Uniform cylinder with its long axis along X. -->
+        <inertia><ixx>0.1125</ixx><iyy>0.889583</iyy><izz>0.889583</izz></inertia>
+      </inertial>
+      <!-- Rotate only the body geometry, leaving the link's +X facing forward. -->
+      <collision name="body_collision">
+        <pose>0 0 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder><radius>0.15</radius><length>1</length></cylinder>
+        </geometry>
+      </collision>
+      <visual name="body_visual">
+        <pose>0 0 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder><radius>0.15</radius><length>1</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.9 0.85 0.1 1</ambient>
+          <diffuse>0.9 0.85 0.1 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- This visual marks the nose. The Scenic sensor declaration supplies
+           the camera that actually renders and publishes RGB frames. -->
+      <visual name="camera_housing">
+        <pose>0.5 0 0 0 0 0</pose>
+        <geometry>
+          <box><size>0.1 0.1 0.1</size></box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.05 0.05 1</ambient>
+          <diffuse>0.05 0.05 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- Mirror the thrust lines about the center of mass. Zero propeller
+         speed gain models the axial thrust alone for this planar experiment. -->
+    <link name="left_propeller">
+      <pose>0 0.19 0 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.000125</ixx><iyy>0.000093</iyy><izz>0.000093</izz></inertia>
+      </inertial>
+      <visual name="propeller">
+        <pose>0 0 0 0 1.57079632679 0</pose>
+        <geometry><cylinder><radius>0.05</radius><length>0.06</length></cylinder></geometry>
+        <material><diffuse>0.12 0.16 0.18 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="left_thruster" type="revolute">
+      <parent>body</parent>
+      <child>left_propeller</child>
+      <axis><xyz>1 0 0</xyz></axis>
+    </joint>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <joint_name>left_thruster</joint_name>
+      <propeller_diameter>0.1</propeller_diameter>
+      <thrust_coefficient>0.1</thrust_coefficient>
+      <p_gain>0</p_gain>
+    </plugin>
+
+    <link name="right_propeller">
+      <pose>0 -0.19 0 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia><ixx>0.000125</ixx><iyy>0.000093</iyy><izz>0.000093</izz></inertia>
+      </inertial>
+      <visual name="propeller">
+        <pose>0 0 0 0 1.57079632679 0</pose>
+        <geometry><cylinder><radius>0.05</radius><length>0.06</length></cylinder></geometry>
+        <material><diffuse>0.12 0.16 0.18 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="right_thruster" type="revolute">
+      <parent>body</parent>
+      <child>right_propeller</child>
+      <axis><xyz>1 0 0</xyz></axis>
+    </joint>
+    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
+      <joint_name>right_thruster</joint_name>
+      <propeller_diameter>0.1</propeller_diameter>
+      <thrust_coefficient>0.1</thrust_coefficient>
+      <p_gain>0</p_gain>
+    </plugin>
+  </model>
+</sdf>

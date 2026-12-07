@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<sdf version="1.12">
+  <world name="cable_inspection">
+    <!-- Units: metres, seconds, radians. Z points up. -->
+    <physics name="default" type="ignored">
+      <!-- A 0.1 s autonomous decision spans 100 physics ticks. The real-time
+           factor is a speed target while running. Rendering and pauses cost wall time. -->
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>20</real_time_factor>
+    </physics>
+
+    <!-- Explicit plugins: physics, runtime model commands, GUI updates, camera. -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+
+    <!-- Blue scenery suggests water; this does not simulate water or turbidity. -->
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.04 0.16 0.23 1</background>
+      <grid>false</grid>
+    </scene>
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0.2 0.1 -1</direction>
+      <cast_shadows>true</cast_shadows>
+    </light>
+
+    <!-- The GUI overview and the actual sensor image are separate views. -->
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre</engine>
+        <scene>scene</scene>
+        <camera_pose>-6 -7 6 0 0.5 0.8</camera_pose>
+      </plugin>
+      <plugin filename="ImageDisplay" name="AUV front camera">
+        <gz-gui>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <topic>/auv/camera/image</topic>
+      </plugin>
+    </gui>
+
+    <!-- Seabed: the top of this 20 cm thick box is at world Z = 0. -->
+    <model name="seabed">
+      <static>true</static>
+      <pose>0 0 -0.1 0 0 0</pose>
+      <link name="ground">
+        <collision name="ground_collision">
+          <geometry>
+            <box><size>20 16 0.2</size></box>
+          </geometry>
+        </collision>
+        <visual name="ground_visual">
+          <geometry>
+            <box><size>20 16 0.2</size></box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.48 0.32 1</ambient>
+            <diffuse>0.55 0.48 0.32 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
